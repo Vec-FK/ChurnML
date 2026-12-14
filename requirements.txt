@@ -1,5 +1,13 @@
-﻿pandas
-scikit-learn
-joblib
-matplotlib
-pytest
+﻿# Pipeline ML / tests (Python 3.14.3)
+pandas==3.1.1
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.11.2
+pytest==9.2.0
+
+# API / base de donnees (Partie 3)
+fastapi==0.168.1
+uvicorn==0.57.0
+sqlalchemy==2.1.10
+psycopg2-binary==2.9.13
+httpx==0.29.0
