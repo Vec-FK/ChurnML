@@ -40,5 +40,23 @@ Adam porte deux chantiers ; l'issue #36 est une issue de documentation simple.
 feat:, fix:, docs:, test:, refactor:, chore: + message a l'imperatif
 Exemple : feat(cleaning): drop duplicate rows
 
-## Ordre de relecture
-Adam -> Mouad -> Walid Z. -> Walid L. -> Mountasser -> Chaimae -> Salwa -> Mohammed -> Adam
+## Relecture
+- Relais : le relecteur d'une PR est le proprietaire de l'issue suivante dans l'ordre sequentiel.
+- Il approuve et fusionne ; l'auteur ne fusionne jamais.
+- Exception release/hotfix : Mouad.
+- Fallback si le relecteur est l'auteur : Adam -> Mouad -> Walid Z. -> Walid L. -> Mountasser -> Chaimae -> Salwa -> Mohammed -> Adam.
+
+### Relais de review
+| PR | Auteur | Relecteur |
+|---|---|---|
+| #28 release-tooling | Adam | Mohammed |
+| #29 pg-load | Mohammed | Walid L. |
+| #31 api | Walid L. | Mountasser |
+| #32 docker-api | Mountasser | Chaimae |
+| #30 compose | Chaimae | Mouad |
+| #34 k8s-db | Mouad | Salwa |
+| #33 docker-pipeline | Salwa | Adam |
+| #35 k8s-app | Adam | Walid Z. |
+| #36 docs/EXPLOITATION | Walid Z. | Adam |
+| release 2.0.0 | Adam | Mouad |
+| hotfix 2.0.1 | Adam | Mouad |
