@@ -1,0 +1,9 @@
+# Namespace de la stack ChurnML (issue #34 - k8s-db).
+# Seul fichier qui porte un nom de namespace : les manifests 10-40
+# n'ont pas de champ namespace et s'appliquent avec -n e5-churnml.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: e5-churnml
+  labels:
+    app.kubernetes.io/part-of: churnml
