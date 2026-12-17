@@ -13,3 +13,20 @@ data/processed/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Kubeconfig / acces cluster (ne jamais versionner)
+.kube/
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+k8s-*-kubeconfig.yaml
+
+# Tests / couverture
+.pytest_cache/
+.coverage
+htmlcov/
