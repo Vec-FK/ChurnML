@@ -1,0 +1,16 @@
+# Volume persistant des donnees PostgreSQL.
+# Pas de storageClassName : la StorageClass par defaut du cluster est utilisee.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: churnml-db-data
+  labels:
+    app.kubernetes.io/name: churnml-db
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: churnml
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
