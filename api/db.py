@@ -1,5 +1,6 @@
-"""Connexion PostgreSQL pour l'API (SQLAlchemy)."""
+"""Connexion PostgreSQL pour l'API (SQLAlchemy) — engine paresseux."""
 import os
+from functools import lru_cache
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
@@ -27,15 +28,26 @@ def get_database_url() -> str:
     return f"postgresql+psycopg2://{user}:{password}@{host}:{port}/{database}"
 
 
-DATABASE_URL = get_database_url()
+@lru_cache(maxsize=1)
+def get_engine():
+    """Engine SQLAlchemy créé à la première utilisation (fail-fast ici)."""
+    return create_engine(get_database_url(), pool_pre_ping=True)
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+@lru_cache(maxsize=1)
+def get_sessionmaker():
+    """Sessionmaker lié à l'engine paresseux."""
+    return sessionmaker(
+        bind=get_engine(), autoflush=False, autocommit=False
+    )
+
+
 Base = declarative_base()
 
 
 def get_db():
     """Dépendance FastAPI : fournit une session puis la ferme."""
+    SessionLocal = get_sessionmaker()
     db = SessionLocal()
     try:
         yield db
