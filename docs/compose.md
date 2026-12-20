@@ -7,7 +7,7 @@ Local environment for ChurnML v2.0.0 (issue #30), described in `compose.yaml`.
 | Service | Image | Port (host) | Healthcheck |
 |---|---|---|---|
 | `db` | `postgres:15` | `127.0.0.1:${POSTGRES_HOST_PORT:-5432}` | `pg_isready` |
-| `api` | `${API_IMAGE}` = `ghcr.io/vec-fk/churnml-api:2.0.0-rc.1` (local build from `Dockerfile.api` until it is published) | `127.0.0.1:${API_HOST_PORT:-8000}` | `GET /health` |
+| `api` | `${API_IMAGE}` = `ghcr.io/vec-fk/churnml-api:2.0.0-rc.1` (local build from `docker/api.Dockerfile` until it is published) | `127.0.0.1:${API_HOST_PORT:-8000}` | `GET /health` |
 
 - `api` starts only once `db` is **healthy** (`depends_on` with `condition: service_healthy`).
 - Dedicated network: `churnml-net`. Inside it, the API reaches the database through the host name `db`.
@@ -44,4 +44,4 @@ docker compose down -v          # also removes the churnml-pgdata volume
 
 - `POSTGRES_PASSWORD` is reused in `DATABASE_URL`: avoid `@`, `:` and `/` in it, or URL-encode them.
 - Loading the data into the database (`src/load_data.py`, pg-load chantier) runs from the host with `POSTGRES_HOST=localhost`, or later through the pipeline image (docker-pipeline chantier).
-- Dependencies: the `/health` route comes from the api chantier (#31) and `Dockerfile.api` from the docker-api chantier (#32). Until they are merged, only the `db` service can be fully checked: `docker compose up -d db`.
+- Dependencies: the API (#31) is merged; `docker/api.Dockerfile` comes from the docker-api chantier (#32, PR #43). Until it is merged, only the `db` service can be fully checked: `docker compose up -d db`.

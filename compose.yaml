@@ -8,7 +8,7 @@
 #
 # Image API : ${API_IMAGE} (ghcr.io/vec-fk/churnml-api:2.0.0-rc.1). Tant qu'elle
 # n'est pas publiée (chantier docker-api), `docker compose up` la construit en
-# local à partir de Dockerfile.api. Pour forcer l'image GHCR :
+# local à partir de docker/api.Dockerfile. Pour forcer l'image GHCR :
 #   docker compose pull api && docker compose up -d --no-build
 # Toujours un tag de version explicite (2.0.0-rc.1, 2.0.0, 2.0.1).
 
@@ -44,7 +44,7 @@ services:
     image: ${API_IMAGE:-ghcr.io/vec-fk/churnml-api:2.0.0-rc.1}
     build:
       context: .
-      dockerfile: Dockerfile.api
+      dockerfile: docker/api.Dockerfile
     restart: unless-stopped
     depends_on:
       db:
@@ -52,6 +52,7 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-dev}
       VERSION: ${VERSION:-2.0.0-rc.1}
+      APP_VERSION: ${VERSION:-2.0.0-rc.1}  # lu par GET /version
       API_HOST: 0.0.0.0
       API_PORT: "8000"
       MODEL_PATH: ${MODEL_PATH:-models/model.joblib}
