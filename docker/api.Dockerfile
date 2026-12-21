@@ -26,6 +26,6 @@ ENV APP_VERSION=$APP_VERSION
 RUN useradd --uid 10001 --no-create-home appuser
 USER 10001
 EXPOSE 8000
-HEALTHCHECK --interval=15s --timeout=3s \
+HEALTHCHECK --interval=15s --timeout=3s --start-period=30s \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
 CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
