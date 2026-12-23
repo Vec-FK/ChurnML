@@ -1,4 +1,4 @@
-﻿# Pipeline ML / tests (Python 3.14.3)
+﻿# Pipeline ML / tests (Python 3.12)
 pandas==3.1.1
 scikit-learn==1.9.1
 joblib==1.6.0
