@@ -1,0 +1,91 @@
+# ChurnML - environnement local API + PostgreSQL (chantier compose, issue #30)
+#
+#   cp .env.example .env          # puis changer POSTGRES_PASSWORD
+#   docker compose config         # vérifier la configuration
+#   docker compose up -d          # démarrer db puis api (api attend que db soit healthy)
+#   docker compose ps             # db et api doivent être "healthy"
+#   curl http://127.0.0.1:8000/health
+#
+# Image API : ${API_IMAGE} (ghcr.io/vec-fk/churnml-api:2.0.0-rc.1). Tant qu'elle
+# n'est pas publiée (chantier docker-api), `docker compose up` la construit en
+# local à partir de docker/api.Dockerfile. Pour forcer l'image GHCR :
+#   docker compose pull api && docker compose up -d --no-build
+# Toujours un tag de version explicite (2.0.0-rc.1, 2.0.0, 2.0.1).
+
+name: churnml
+
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB manquant dans .env}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER manquant dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+      # Sous-répertoire du volume : évite l'erreur "directory not empty" (lost+found).
+      PGDATA: ${PGDATA:-/var/lib/postgresql/data/pgdata}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # Exposé uniquement sur la machine locale (outils SQL, script pg-load).
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    networks:
+      - churnml
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+
+  api:
+    image: ${API_IMAGE:-ghcr.io/vec-fk/churnml-api:2.0.0-rc.1}
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      VERSION: ${VERSION:-2.0.0-rc.1}
+      APP_VERSION: ${VERSION:-2.0.0-rc.1}  # lu par GET /version
+      API_HOST: 0.0.0.0
+      API_PORT: "8000"
+      MODEL_PATH: ${MODEL_PATH:-models/model.joblib}
+      # Dans le réseau Compose, la base s'appelle "db" (et non localhost).
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB manquant dans .env}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER manquant dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8000}:8000"
+    networks:
+      - churnml
+    healthcheck:
+      # Python est toujours présent dans l'image (curl ne l'est pas forcément).
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  churnml:
+    name: churnml-net
+    driver: bridge
+
+volumes:
+  pgdata:
+    name: churnml-pgdata
