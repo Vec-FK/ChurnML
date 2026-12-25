@@ -45,6 +45,44 @@ CLI de prédiction :
 python -m src.predict_cli --model models/model.joblib --input data/sample/churn_sample.csv
 ```
 
+## Déployer sur Kubernetes
+
+La stack comprend l'API (3 réplicas), PostgreSQL 15 avec un volume persistant et le Job
+`pipeline` qui charge les données. Depuis la racine du dépôt, dans un shell Bash :
+
+```bash
+NS=e5-churnml
+kubectl apply -f k8s/00-namespace.yaml
+kubectl create secret generic churnml-db -n "$NS" \
+  --from-literal=POSTGRES_DB=churnml \
+  --from-literal=POSTGRES_USER=churnml \
+  --from-literal=POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+kubectl apply -n "$NS" -f k8s/
+kubectl wait --for=condition=complete job/pipeline -n "$NS" --timeout=300s
+kubectl rollout status deployment/api -n "$NS"
+kubectl port-forward svc/api 8000:80 -n "$NS"
+```
+
+Dans un second terminal :
+
+```bash
+curl http://127.0.0.1:8000/ready
+curl http://127.0.0.1:8000/stats
+```
+
+Le Secret se crée une seule fois et n'est jamais versionné. Pour déployer dans un autre
+namespace, mettre à jour, annuler ou diagnostiquer, suivre le [RUNBOOK](docs/RUNBOOK.md).
+
+## Images publiées
+
+| Image | Rôle |
+|---|---|
+| `ghcr.io/vec-fk/churnml-api:2.0.0-rc.1` | API FastAPI |
+| `ghcr.io/vec-fk/churnml-pipeline:2.0.0-rc.1` | Chargement des données dans PostgreSQL |
+
+Images `linux/amd64` et `linux/arm64`, utilisateur non root (UID 10001). Toujours un tag de
+version explicite.
+
 ## Données
 
 Le jeu de test versionné est `data/sample/churn_sample.csv` (12 lignes).
