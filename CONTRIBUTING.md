@@ -11,14 +11,14 @@
 |---|---|---|---|
 | FIKRI Adam | Release Manager | release-tooling + k8s-app | #28, #35 |
 | TIAMAZ Mouad | Integrateur | k8s-db | #34 |
-| ZAITER Walid | Documentaliste | docs/EXPLOITATION.md | #36 |
+| ZAITER Walid | Documentaliste | build-push + docs/EXPLOITATION.md | #46, #36 |
 | LAARAJ Walid | Developpeur | api | #31 |
 | CHAJDY Mountasser | Developpeur | docker-api | #32 |
 | FADIL Chaimae | Developpeuse | compose | #30 |
 | NACIRI Salwa | Ops / plateforme | docker-pipeline | #33 |
 | MAROUNI Mohammed | Developpeur | pg-load | #29 |
 
-Adam porte deux chantiers ; l'issue #36 est une issue de documentation simple.
+Adam porte deux chantiers ; Walid Z. porte build-push (#46) et la documentation d'exploitation (#36).
 
 ## Regles de branches
 - main = production, develop = integration
@@ -27,7 +27,7 @@ Adam porte deux chantiers ; l'issue #36 est une issue de documentation simple.
 - l'auteur d'une PR ne la fusionne jamais ; le relecteur qui approuve fusionne
 
 ## Partie 3 - Regles
-- 8 branches feature/* + 1 branche docs/exploitation ; une PR par chantier.
+- 9 branches feature/* + 1 branche docs/exploitation ; une PR par chantier.
 - 1 approbation ; l'auteur ne fusionne jamais sa PR.
 - Pas de secrets : .env ignore, .env.example versionne.
 - Jamais de tag latest ; images 2.0.0-rc.1, 2.0.0, 2.0.1.
@@ -57,6 +57,7 @@ Exemple : feat(cleaning): drop duplicate rows
 | #34 k8s-db | Mouad | Salwa |
 | #33 docker-pipeline | Salwa | Adam |
 | #35 k8s-app | Adam | Walid Z. |
+| #46 build-push | Walid Z. | Adam |
 | #36 docs/EXPLOITATION | Walid Z. | Adam |
 | release 2.0.0 | Adam | Mouad |
 | hotfix 2.0.1 | Adam | Mouad |
