@@ -5,7 +5,6 @@
 | Fichier | Rôle |
 |---|---|
 | `k8s/00-namespace.yaml` | Namespace `e5-churnml` |
-| `k8s/10-db-secret.yaml` | Secret `churnml-db` (valeurs fictives, comme `.env.example`) |
 | `k8s/20-db-pvc.yaml` | PVC `churnml-db-data` (1 Gi, `ReadWriteOnce`) |
 | `k8s/30-db-statefulset.yaml` | StatefulSet `churnml-db` : `postgres:15.20`, 1 replica |
 | `k8s/40-db-service.yaml` | Service `churnml-db:5432` (ClusterIP) |
@@ -15,28 +14,23 @@
 - Sécurité : UID/GID 999 (utilisateur `postgres`), `runAsNonRoot`, `readOnlyRootFilesystem`,
   `allowPrivilegeEscalation: false`, capabilities supprimées, seccomp `RuntimeDefault`.
 - Ressources : requests 100m / 256Mi, limits 1 CPU / 512Mi.
+- Le Secret `churnml-db` est créé en ligne de commande, jamais versionné.
 - Aucun champ `namespace:` dans les manifests 10-40 : on applique avec `-n e5-churnml`.
 
-Pour l'API et le Job pipeline (k8s-app) : la clé `DATABASE_URL` du Secret `churnml-db`
-pointe vers `churnml-db:5432`.
+Pour l'API et le Job pipeline (k8s-app) : le ConfigMap `app-config` fournit
+`POSTGRES_HOST=churnml-db`, le Secret `churnml-db` fournit la base et les identifiants.
+Déploiement complet de la stack : voir `docs/RUNBOOK.md`.
 
 ## Déploiement
 
 ```bash
 kubectl apply -f k8s/00-namespace.yaml
-kubectl apply -n e5-churnml -f k8s/10-db-secret.yaml -f k8s/20-db-pvc.yaml \
-  -f k8s/30-db-statefulset.yaml -f k8s/40-db-service.yaml
-```
-
-Sur un vrai cluster, remplacer le Secret fictif par ses propres valeurs (jamais commitées) :
-
-```bash
 kubectl create secret generic churnml-db -n e5-churnml \
   --from-literal=POSTGRES_DB=churnml \
   --from-literal=POSTGRES_USER=churnml \
-  --from-literal=POSTGRES_PASSWORD='<mot-de-passe>' \
-  --from-literal=DATABASE_URL='postgresql+psycopg2://churnml:<mot-de-passe>@churnml-db:5432/churnml' \
-  --dry-run=client -o yaml | kubectl apply -f -
+  --from-literal=POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+kubectl apply -n e5-churnml -f k8s/20-db-pvc.yaml \
+  -f k8s/30-db-statefulset.yaml -f k8s/40-db-service.yaml
 ```
 
 Le mot de passe n'est pris en compte qu'à la première initialisation du volume.

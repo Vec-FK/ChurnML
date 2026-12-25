@@ -1,4 +1,4 @@
-# Service interne PostgreSQL : churnml-db:5432 (utilise dans DATABASE_URL).
+# Service interne PostgreSQL : churnml-db:5432 (POSTGRES_HOST dans app-config).
 apiVersion: v1
 kind: Service
 metadata:
