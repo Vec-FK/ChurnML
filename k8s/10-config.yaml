@@ -1,0 +1,16 @@
+# Configuration non sensible, partagee par l'API et le Job pipeline.
+# POSTGRES_DB, POSTGRES_USER et POSTGRES_PASSWORD viennent du Secret churnml-db,
+# cree en ligne de commande (voir docs/RUNBOOK.md) et jamais versionne.
+# APP_VERSION n'est volontairement pas ici : elle est gravee dans l'image au
+# build, sinon GET /version ne changerait pas lors d'un rolling update.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  labels:
+    app.kubernetes.io/part-of: churnml
+data:
+  APP_ENV: k8s
+  MODEL_PATH: models/model.joblib
+  POSTGRES_HOST: churnml-db
+  POSTGRES_PORT: "5432"
